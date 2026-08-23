@@ -1,790 +1,513 @@
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="RankMyTube - Free lightweight YouTube SEO tools (VidIQ / TubeBuddy style)">
-    <title>RankMyTube • YouTube SEO Tools</title>
+    <title>RankMyTube – YouTube SEO Tools, Keywords & Viral Tags</title>
+    <meta name="description" content="Want more views on your videos? RankMyTube helps you find viral tags, top keywords, and real-time trends so your channel reaches the right audience and grows faster.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            --yt-red: #FF0000;
+            --bg-primary: #0C0F14;
+            --bg-secondary: #141923;
+            --bg-card: rgba(26, 33, 46, 0.7);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --border-hover: rgba(255, 255, 255, 0.18);
+            --text-primary: #FFFFFF;
+            --text-secondary: #94A3B8;
+            --accent-red: #FF3B30;
+            --accent-glow: rgba(255, 59, 48, 0.25);
+            --accent-green: #22C55E;
+            --badge-bg: rgba(255, 59, 48, 0.12);
+            --radius-sm: 10px;
+            --radius-md: 18px;
+            --radius-lg: 28px;
+            --max-w: 1200px;
         }
-        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        [data-theme="light"] {
+            --bg-primary: #F8FAFC;
+            --bg-secondary: #FFFFFF;
+            --bg-card: rgba(255, 255, 255, 0.85);
+            --border-color: rgba(0, 0, 0, 0.06);
+            --border-hover: rgba(0, 0, 0, 0.12);
+            --text-primary: #0F172A;
+            --text-secondary: #64748B;
+            --accent-glow: rgba(255, 59, 48, 0.15);
+            --badge-bg: #FFEAEA;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+        }
+
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background: #000;
-            color: #fff;
-            line-height: 1.5;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            line-height: 1.6;
         }
-        header {
-            background: #111;
-            padding: 1rem 2rem;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            border-bottom: 2px solid #222;
-            position: sticky;
-            top: 0;
-            z-index: 100;
+
+        .ambient-glow {
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, var(--accent-glow) 0%, rgba(0,0,0,0) 70%);
+            top: -100px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 0;
+            pointer-events: none;
         }
-        .logo {
-            font-size: 2rem;
-            font-weight: 900;
-            letter-spacing: -1px;
-        }
-        .logo span { color: var(--yt-red); }
-        .header-actions button {
-            background: var(--yt-red);
-            color: #fff;
-            border: none;
-            padding: 10px 20px;
-            margin-left: 12px;
-            border-radius: 8px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-        .header-actions button:hover { transform: scale(1.05); }
+
         .container {
-            display: flex;
-            min-height: calc(100vh - 64px);
+            max-width: var(--max-w);
+            margin: 0 auto;
+            padding: 0 24px;
+            position: relative;
+            z-index: 1;
         }
-        #sidebar {
-            width: 260px;
-            background: #111;
-            padding: 2rem 1rem;
-            border-right: 1px solid #222;
-            overflow-y: auto;
+
+        /* Navbar */
+        header {
+            padding: 24px 0;
         }
-        .sidebar-title {
-            padding: 0 1rem 1rem;
-            font-size: 1.1rem;
-            font-weight: 600;
-            color: #ccc;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-        .tool-link {
+
+        .nav-inner {
             display: flex;
             align-items: center;
-            padding: 14px 1rem;
-            margin: 4px 8px;
-            border-radius: 12px;
-            color: #fff;
-            text-decoration: none;
-            transition: all 0.2s ease;
-        }
-        .tool-link:hover,
-        .tool-link.active {
-            background: #222;
-            color: var(--yt-red);
-        }
-        .tool-link span.icon { margin-right: 12px; font-size: 1.4rem; }
-        #main-content {
-            flex: 1;
-            padding: 2rem;
-            overflow-y: auto;
-        }
-        .dashboard {
-            max-width: 1280px;
-            margin: 0 auto;
-        }
-        .dashboard h1 {
-            font-size: 2.2rem;
-            margin-bottom: 0.5rem;
-        }
-        .dashboard p {
-            color: #aaa;
-            margin-bottom: 2rem;
-        }
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-            gap: 24px;
-        }
-        .card {
-            background: #111;
-            border-radius: 20px;
-            padding: 28px 24px;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            cursor: pointer;
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
-        }
-        .card:hover {
-            transform: translateY(-8px) scale(1.03);
-            box-shadow: 0 25px 50px -12px rgba(255, 0, 0, 0.2);
-        }
-        .card .icon {
-            font-size: 3.5rem;
-            margin-bottom: 16px;
-            display: block;
-        }
-        .card h3 {
-            font-size: 1.4rem;
-            margin-bottom: 8px;
-        }
-        .card p {
-            color: #bbb;
-            font-size: 1rem;
-        }
-        .tool-page {
-            max-width: 1100px;
-            margin: 0 auto;
-        }
-        .tool-header {
-            display: flex;
             justify-content: space-between;
-            align-items: center;
-            margin-bottom: 2rem;
-            padding-bottom: 1rem;
-            border-bottom: 1px solid #222;
         }
-        .tool-header h2 {
+
+        .brand-logo {
             display: flex;
             align-items: center;
             gap: 12px;
-            font-size: 1.8rem;
-        }
-        .tool-content {
-            background: #111;
-            border-radius: 20px;
-            padding: 2rem;
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
-        }
-        .input-box {
-            width: 100%;
-            padding: 16px;
-            background: #222;
-            border: 2px solid #333;
-            border-radius: 12px;
-            color: #fff;
-            font-size: 1.1rem;
-            margin-bottom: 1rem;
-        }
-        .input-box:focus {
-            outline: none;
-            border-color: var(--yt-red);
-        }
-        .btn {
-            background: var(--yt-red);
-            color: #fff;
-            border: none;
-            padding: 14px 32px;
-            font-size: 1.1rem;
-            font-weight: 700;
-            border-radius: 12px;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-        .btn:hover { background: #cc0000; transform: scale(1.05); }
-        .loading {
-            text-align: center;
-            padding: 40px 20px;
-            color: var(--yt-red);
+            text-decoration: none;
+            color: var(--text-primary);
+            font-weight: 800;
             font-size: 1.3rem;
-            animation: pulse 1.5s infinite;
         }
-        @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
-        .result {
-            margin-top: 2rem;
-        }
-        .metric-row {
-            display: flex;
-            justify-content: space-between;
-            padding: 16px 0;
-            border-bottom: 1px solid #222;
-        }
-        .metric-row:last-child { border-bottom: none; }
-        .score {
-            width: 160px;
-            height: 160px;
-            border-radius: 50%;
+
+        .logo-icon {
+            width: 38px;
+            height: 38px;
+            background: linear-gradient(135deg, #FF3B30, #C21807);
+            border-radius: 12px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 3rem;
-            font-weight: 900;
-            margin: 20px auto;
-            border: 12px solid var(--yt-red);
-            position: relative;
-        }
-        .tag {
-            display: inline-flex;
-            align-items: center;
-            background: #222;
             color: #fff;
-            padding: 8px 18px;
-            border-radius: 9999px;
-            margin: 6px 4px;
-            font-size: 0.95rem;
-            cursor: pointer;
-            transition: all 0.2s;
+            box-shadow: 0 4px 14px var(--accent-glow);
         }
-        .tag:hover { background: var(--yt-red); }
-        .thumbnail-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
             gap: 16px;
         }
-        .thumbnail-item img {
-            width: 100%;
-            border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
-        }
-        .modal {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(0,0,0,0.85);
+
+        .theme-toggle {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
             align-items: center;
             justify-content: center;
-            z-index: 9999;
         }
-        .modal-content {
-            background: #111;
-            width: 100%;
-            max-width: 460px;
-            border-radius: 20px;
-            padding: 2rem;
+
+        /* Hero Section */
+        .hero {
+            padding: 70px 0 90px;
             text-align: center;
         }
-        .modal-content input {
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 16px;
+            border-radius: 100px;
+            background: var(--badge-bg);
+            color: var(--accent-red);
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 24px;
+            border: 1px solid rgba(255, 59, 48, 0.2);
+        }
+
+        .hero h1 {
+            font-size: clamp(2.4rem, 5vw, 4rem);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            line-height: 1.15;
+            max-width: 820px;
+            margin: 0 auto 20px;
+        }
+
+        .hero h1 span {
+            background: linear-gradient(135deg, #FF3B30 0%, #FF8A00 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            font-size: 1.15rem;
+            color: var(--text-secondary);
+            max-width: 620px;
+            margin: 0 auto 36px;
+        }
+
+        .hero-cta {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .btn-playstore {
+            display: inline-flex;
+            align-items: center;
+            gap: 14px;
+            background: #111111;
+            color: #FFFFFF !important;
+            padding: 12px 28px;
+            border-radius: 16px;
+            text-decoration: none;
+            border: 1.5px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .btn-playstore:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-playstore svg {
+            width: 28px;
+            height: 28px;
+        }
+
+        .btn-playstore-text {
+            text-align: left;
+        }
+
+        .btn-playstore-text span {
+            display: block;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            opacity: 0.8;
+        }
+
+        .btn-playstore-text strong {
+            display: block;
+            font-size: 1.05rem;
+            font-weight: 700;
+        }
+
+        /* App Preview Mockup */
+        .preview-wrapper {
+            margin-top: 50px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .preview-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 24px;
+            border-radius: var(--radius-lg);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+            max-width: 440px;
             width: 100%;
-            padding: 16px;
-            margin: 1rem 0;
-            background: #222;
-            border: 2px solid #333;
-            border-radius: 12px;
+        }
+
+        .preview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .preview-chip-row {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 12px;
+            margin-bottom: 14px;
+        }
+
+        .preview-chip {
+            padding: 6px 14px;
+            border-radius: 100px;
+            background: rgba(255, 255, 255, 0.05);
+            font-size: 0.8rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .preview-chip.active {
+            background: var(--accent-red);
             color: #fff;
-            font-size: 1.1rem;
         }
-        .modal-content button {
-            width: 100%;
-            margin-top: 12px;
+
+        .preview-item {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 14px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            text-align: left;
         }
-        @media (max-width: 768px) {
-            .container { flex-direction: column; }
-            #sidebar { width: 100%; display: flex; flex-wrap: wrap; padding: 1rem; border-right: none; border-bottom: 1px solid #222; }
-            .tool-link { margin: 4px; flex: 1 1 auto; justify-content: center; }
-            .grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+
+        .preview-badge-score {
+            background: var(--accent-red);
+            color: #fff;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 0.75rem;
+        }
+
+        /* Features Section */
+        .features {
+            padding: 90px 0;
+        }
+
+        .section-header {
+            text-align: center;
+            max-width: 650px;
+            margin: 0 auto 60px;
+        }
+
+        .section-header h2 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 12px;
+        }
+
+        .section-header p {
+            color: var(--text-secondary);
+            font-size: 1.05rem;
+        }
+
+        .grid-features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 24px;
+        }
+
+        .feature-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 32px;
+            border-radius: var(--radius-md);
+            backdrop-filter: blur(10px);
+        }
+
+        .feature-box:hover {
+            border-color: var(--border-hover);
+            transform: translateY(-4px);
+        }
+
+        .feature-icon-wrapper {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            background: var(--badge-bg);
+            color: var(--accent-red);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+        }
+
+        .feature-box h3 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .feature-box p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        /* Footer */
+        footer {
+            border-top: 1px solid var(--border-color);
+            padding: 40px 0;
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .footer-note {
+            font-size: 0.8rem;
+            margin-top: 8px;
+            opacity: 0.7;
         }
     </style>
 </head>
-<body onload="init()">
+<body>
 
-    <header>
-        <div class="logo"><span>Rank</span>MyTube</div>
-        <div class="header-actions">
-            <button onclick="showDashboard()">🏠 Dashboard</button>
-            <button onclick="openApiModal()">🔑 API Key</button>
-            <button onclick="clearApiKey()" style="background:#333;">Reset Key</button>
-        </div>
-    </header>
+    <div class="ambient-glow"></div>
 
     <div class="container">
-        <!-- SIDEBAR -->
-        <div id="sidebar"></div>
+        <!-- Navigation -->
+        <header>
+            <div class="nav-inner">
+                <a href="#" class="brand-logo">
+                    <div class="logo-icon">▶</div>
+                    RankMyTube
+                </a>
+                <div class="nav-actions">
+                    <button class="theme-toggle" id="themeBtn" aria-label="Toggle Theme">🌙</button>
+                </div>
+            </div>
+        </header>
 
-        <!-- MAIN CONTENT -->
-        <div id="main-content" class="dashboard">
-            <!-- Populated by JavaScript -->
-        </div>
-    </div>
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="badge">🔥 YouTube SEO & Optimization Suite</div>
+            <h1>Rank Higher. Get Discovered. <span>Grow Faster.</span></h1>
+            <p>Simple tools. Fast results. No confusion. Uncover high-ranking YouTube keywords, find viral tags, and optimize your videos to reach the right audience.</p>
 
-    <!-- API KEY MODAL -->
-    <div id="api-modal" class="modal">
-        <div class="modal-content">
-            <h2>🔑 YouTube Data API v3 Key</h2>
-            <p style="margin:12px 0;color:#aaa;font-size:0.95rem;">Get your free key from <strong>Google Cloud Console</strong> → Enable “YouTube Data API v3” → Create API key.<br>Restrict it to YouTube Data API v3 for security.</p>
-            <input type="text" id="api-input" placeholder="AIzaSyBxxxxxxxxxxxxxxxxxxxxxxxx" autocomplete="off">
-            <button onclick="saveApiKey()" class="btn">Save &amp; Continue</button>
-            <button onclick="closeApiModal()" style="background:#333;margin-top:8px;">Cancel</button>
-            <p style="margin-top:20px;font-size:0.8rem;color:#666;">Key is saved only in your browser (localStorage). Never share it publicly.</p>
-        </div>
-    </div>
-
-    <script>
-        // =============================================
-        // RANKMYTUBE – FULL MVP (HTML + CSS + Vanilla JS)
-        // Only 3 files. No frameworks. Secure & responsive.
-        // =============================================
-
-        let API_KEY = localStorage.getItem('rankmytube_youtube_key') || '';
-
-        const TOOLS = [
-            { id: 1, name: "Video Analyzer", icon: "📹", desc: "Full SEO breakdown + score" },
-            { id: 2, name: "Tag Extractor", icon: "#️⃣", desc: "Pull exact tags from any video" },
-            { id: 3, name: "Tag Generator", icon: "🏷️", desc: "AI-style optimized tags" },
-            { id: 4, name: "Hashtag Extractor", icon: "#️⃣", desc: "Extract hashtags from description" },
-            { id: 5, name: "Thumbnail Downloader", icon: "🖼️", desc: "All quality thumbnails + download" },
-            { id: 6, name: "Keyword Research", icon: "🔍", desc: "YouTube autocomplete suggestions" },
-            { id: 7, name: "Channel Analyzer", icon: "📺", desc: "Channel stats & growth data" },
-            { id: 8, name: "Trending Videos", icon: "🔥", desc: "Live trending list (filter by country)" },
-            { id: 9, name: "Earnings Calculator", icon: "💰", desc: "Realistic revenue estimate" },
-            { id: 10, name: "Title Generator", icon: "📝", desc: "High-CTR title ideas" }
-        ];
-
-        // Utility: sanitize user input
-        function sanitize(str) {
-            return String(str).replace(/<script.*?>.*?<\/script>/gi, '').trim();
-        }
-
-        // Utility: extract video ID from any YouTube URL or ID
-        function getVideoId(input) {
-            input = sanitize(input);
-            const regex = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/;
-            const match = input.match(regex);
-            return match ? match[1] : input; // fallback to raw ID
-        }
-
-        // Utility: extract channel ID or username
-        function getChannelIdentifier(input) {
-            input = sanitize(input);
-            if (input.includes('/channel/')) return input.split('/channel/')[1].split('/')[0];
-            if (input.includes('/@')) return input.split('/@')[1].split('/')[0];
-            return input;
-        }
-
-        // Core API fetcher (YouTube Data API v3)
-        async function youtubeFetch(endpoint, params = {}) {
-            if (!API_KEY) {
-                alert("⚠️ Please set your YouTube Data API key first!");
-                openApiModal();
-                return null;
-            }
-            const query = new URLSearchParams({ key: API_KEY, ...params }).toString();
-            const url = `https://www.googleapis.com/youtube/v3/${endpoint}?${query}`;
-            try {
-                const res = await fetch(url);
-                if (!res.ok) throw new Error(`HTTP ${res.status} – Check API quota or key`);
-                return await res.json();
-            } catch (err) {
-                console.error(err);
-                alert("❌ API request failed. Check your key, internet, or quota.");
-                return null;
-            }
-        }
-
-        // Render sidebar
-        function renderSidebar() {
-            const sidebar = document.getElementById('sidebar');
-            let html = `<div class="sidebar-title">🚀 Tools</div>`;
-            TOOLS.forEach(tool => {
-                html += `
-                    <a href="#" class="tool-link" onclick="loadTool(${tool.id});return false;">
-                        <span class="icon">${tool.icon}</span>
-                        <span>${tool.name}</span>
-                    </a>`;
-            });
-            sidebar.innerHTML = html;
-        }
-
-        // Show dashboard (homepage)
-        function showDashboard() {
-            const main = document.getElementById('main-content');
-            let html = `
-                <div class="dashboard">
-                    <h1>Welcome to <span style="color:var(--yt-red)">RankMyTube</span> 👋</h1>
-                    <p>Lightweight, fast, 100% client-side YouTube SEO toolkit.<br>Just like VidIQ &amp; TubeBuddy — but free &amp; private.</p>
-                    <div class="grid">`;
-
-            TOOLS.forEach(tool => {
-                html += `
-                    <div class="card" onclick="loadTool(${tool.id})">
-                        <span class="icon">${tool.icon}</span>
-                        <h3>${tool.name}</h3>
-                        <p>${tool.desc}</p>
-                    </div>`;
-            });
-
-            html += `</div></div>`;
-            main.innerHTML = html;
-        }
-
-        // Load a specific tool into main content
-        async function loadTool(id) {
-            const main = document.getElementById('main-content');
-            const tool = TOOLS.find(t => t.id === id);
-            if (!tool) return;
-
-            // Highlight active sidebar link
-            document.querySelectorAll('.tool-link').forEach(l => l.classList.remove('active'));
-            const activeLink = Array.from(document.querySelectorAll('.tool-link')).find(l => l.textContent.includes(tool.name));
-            if (activeLink) activeLink.classList.add('active');
-
-            let html = `
-                <div class="tool-page">
-                    <div class="tool-header">
-                        <h2>${tool.icon} ${tool.name}</h2>
-                        <button onclick="showDashboard()" class="btn" style="background:#333;padding:10px 20px;font-size:1rem;">← Back</button>
+            <div class="hero-cta">
+                <a href="https://play.google.com/store/apps/details?id=com.rank.mytube.app1" target="_blank" rel="noopener noreferrer" class="btn-playstore">
+                    <svg viewBox="0 0 512 512" fill="currentColor">
+                        <path d="M325.3 234.3L104.6 13l280.8 161.2-60.1 60.1zM47 0C34 6.8 25.3 19.2 25.3 35.3v441.3c0 16.1 8.7 28.5 21.7 35.3l256.6-256L47 0zm425.2 225.6l-58.9-34.1-65.7 64.5 65.7 64.5 60.1-34.1c18-14.3 18-46.5-1.2-60.8zM104.6 499l280.8-161.2-60.1-60.1L104.6 499z"/>
+                    </svg>
+                    <div class="btn-playstore-text">
+                        <span>GET IT ON</span>
+                        <strong>Google Play</strong>
                     </div>
-                    <div class="tool-content" id="tool-body">
-                        <!-- Tool-specific UI injected here -->
-                    </div>
-                </div>`;
+                </a>
+            </div>
 
-            main.innerHTML = html;
-
-            // Render the specific tool UI + attach listeners
-            const body = document.getElementById('tool-body');
-
-            switch (id) {
-                case 1: // VIDEO ANALYZER
-                    body.innerHTML = `
-                        <input type="text" id="video-input" class="input-box" placeholder="Paste YouTube URL or video ID">
-                        <button onclick="runVideoAnalyzer()" class="btn">Analyze Video</button>
-                        <div id="analyzer-result" class="result" style="display:none"></div>`;
-                    break;
-
-                case 2: // TAG EXTRACTOR
-                    body.innerHTML = `
-                        <input type="text" id="tag-input" class="input-box" placeholder="Paste YouTube URL or video ID">
-                        <button onclick="runTagExtractor()" class="btn">Extract Tags</button>
-                        <div id="tag-result" class="result" style="display:none"></div>`;
-                    break;
-
-                case 3: // TAG GENERATOR
-                    body.innerHTML = `
-                        <input type="text" id="tag-gen-input" class="input-box" placeholder="Enter main keyword or video title">
-                        <button onclick="runTagGenerator()" class="btn">Generate SEO Tags</button>
-                        <div id="tag-gen-result" class="result" style="display:none"></div>`;
-                    break;
-
-                case 4: // HASHTAG EXTRACTOR
-                    body.innerHTML = `
-                        <input type="text" id="hashtag-input" class="input-box" placeholder="Paste YouTube URL or video ID">
-                        <button onclick="runHashtagExtractor()" class="btn">Extract Hashtags</button>
-                        <div id="hashtag-result" class="result" style="display:none"></div>`;
-                    break;
-
-                case 5: // THUMBNAIL DOWNLOADER
-                    body.innerHTML = `
-                        <input type="text" id="thumb-input" class="input-box" placeholder="Paste YouTube URL or video ID">
-                        <button onclick="runThumbnailDownloader()" class="btn">Get Thumbnails</button>
-                        <div id="thumb-result" class="result thumbnail-grid" style="display:none"></div>`;
-                    break;
-
-                case 6: // KEYWORD RESEARCH
-                    body.innerHTML = `
-                        <input type="text" id="keyword-input" class="input-box" placeholder="Type a seed keyword">
-                        <button onclick="runKeywordResearch()" class="btn">Get Suggestions</button>
-                        <div id="keyword-result" class="result" style="display:none"></div>`;
-                    break;
-
-                case 7: // CHANNEL ANALYZER
-                    body.innerHTML = `
-                        <input type="text" id="channel-input" class="input-box" placeholder="Paste channel URL or @handle or ID">
-                        <button onclick="runChannelAnalyzer()" class="btn">Analyze Channel</button>
-                        <div id="channel-result" class="result" style="display:none"></div>`;
-                    break;
-
-                case 8: // TRENDING VIDEOS
-                    body.innerHTML = `
-                        <div style="display:flex;gap:12px;align-items:center;margin-bottom:1rem">
-                            <select id="country-select" class="input-box" style="width:auto;max-width:180px">
-                                <option value="US">🇺🇸 United States</option>
-                                <option value="NG">🇳🇬 Nigeria</option>
-                                <option value="GB">🇬🇧 United Kingdom</option>
-                                <option value="IN">🇮🇳 India</option>
-                                <option value="BR">🇧🇷 Brazil</option>
-                            </select>
-                            <button onclick="runTrending()" class="btn">Show Trending</button>
+            <!-- Live UI Showcase Container -->
+            <div class="preview-wrapper">
+                <div class="preview-card">
+                    <div class="preview-header">
+                        <div style="text-align: left;">
+                            <h4 style="font-weight: 700; font-size: 1.05rem;">Keyword Research</h4>
+                            <span style="font-size: 0.8rem; color: var(--text-secondary);">Top related terms for creator growth</span>
                         </div>
-                        <div id="trending-result" class="result" style="display:none"></div>`;
-                    break;
-
-                case 9: // EARNINGS CALCULATOR
-                    body.innerHTML = `
-                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
-                            <div>
-                                <label style="display:block;margin-bottom:8px">Total Views</label>
-                                <input type="number" id="views-input" value="1000000" class="input-box">
-                            </div>
-                            <div>
-                                <label style="display:block;margin-bottom:8px">Estimated CPM ($)</label>
-                                <input type="number" id="cpm-input" value="4.5" step="0.1" class="input-box">
-                            </div>
+                        <span style="color: var(--accent-green); font-size: 0.8rem; font-weight: 700;">● Live API</span>
+                    </div>
+                    <div class="preview-chip-row">
+                        <div class="preview-chip active">Tech</div>
+                        <div class="preview-chip">Gaming</div>
+                        <div class="preview-chip">Lifestyle</div>
+                        <div class="preview-chip">Music</div>
+                    </div>
+                    <div class="preview-item">
+                        <div>
+                            <div style="font-weight: 600; font-size: 0.9rem;">drone photography for beginners</div>
+                            <div style="font-size: 0.75rem; color: var(--text-secondary);">High Search Volume • Low Comp</div>
                         </div>
-                        <button onclick="runEarningsCalculator()" class="btn">Calculate Earnings</button>
-                        <div id="earnings-result" class="result" style="display:none"></div>`;
-                    break;
-
-                case 10: // TITLE GENERATOR
-                    body.innerHTML = `
-                        <input type="text" id="title-gen-input" class="input-box" placeholder="Enter main keyword">
-                        <button onclick="runTitleGenerator()" class="btn">Generate Titles</button>
-                        <div id="title-gen-result" class="result" style="display:none"></div>`;
-                    break;
-            }
-        }
-
-        // ============== TOOL IMPLEMENTATIONS ==============
-
-        // Tool 1 – VIDEO ANALYZER + SEO SCORE
-        async function runVideoAnalyzer() {
-            const input = document.getElementById('video-input').value.trim();
-            if (!input) return alert("Enter a video URL or ID");
-            const videoId = getVideoId(input);
-            const data = await youtubeFetch('videos', { part: 'snippet,statistics', id: videoId });
-            if (!data || !data.items || !data.items[0]) return;
-
-            const v = data.items[0];
-            const snippet = v.snippet;
-            const stats = v.statistics;
-
-            // Simple SEO score algorithm
-            let score = 40; // base
-            const titleLen = snippet.title.length;
-            const descLen = snippet.description.length;
-            const tagCount = snippet.tags ? snippet.tags.length : 0;
-            const hashtagCount = (snippet.description.match(/#\w+/g) || []).length;
-
-            if (titleLen >= 40 && titleLen <= 70) score += 25;
-            if (descLen > 200) score += 20;
-            if (tagCount >= 12) score += 10;
-            if (hashtagCount >= 3) score += 5;
-            score = Math.min(100, Math.max(0, score));
-
-            let suggestions = [];
-            if (titleLen < 40 || titleLen > 70) suggestions.push("🔸 Title should be 40-70 characters");
-            if (descLen < 200) suggestions.push("🔸 Description under 200 chars – add more value");
-            if (tagCount < 12) suggestions.push("🔸 Add at least 12 relevant tags");
-            if (hashtagCount < 3) suggestions.push("🔸 Include 3+ hashtags in description");
-
-            const tagsHTML = snippet.tags ? snippet.tags.map(tag => `<span class="tag" onclick="navigator.clipboard.writeText('${tag}');this.style.background='#FF0000'">${tag}</span>`).join('') : '<p>No tags found</p>';
-
-            const html = `
-                <div style="display:flex;gap:2rem;flex-wrap:wrap">
-                    <div style="flex:1;min-width:300px">
-                        <img src="https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg" style="width:100%;border-radius:16px" alt="thumbnail">
-                        <h3 style="margin:16px 0 8px">${snippet.title}</h3>
-                        <p style="color:#aaa">${snippet.channelTitle} • ${new Date(snippet.publishedAt).toLocaleDateString()}</p>
-                        <div class="metric-row"><span>Views</span><strong>${Number(stats.viewCount).toLocaleString()}</strong></div>
-                        <div class="metric-row"><span>Likes</span><strong>${Number(stats.likeCount).toLocaleString()}</strong></div>
-                        <div class="metric-row"><span>Comments</span><strong>${Number(stats.commentCount).toLocaleString()}</strong></div>
+                        <span class="preview-badge-score">98</span>
                     </div>
-                    <div style="flex:1;min-width:300px">
-                        <div class="score" style="color:${score>70?'#0f0':score>50?'#ff0':'#f00'}">${score}</div>
-                        <h4>SEO Score: <span style="color:var(--yt-red)">${score}/100</span></h4>
-                        <h4 style="margin-top:1rem">Improvement Tips</h4>
-                        <ul style="margin-left:1rem">${suggestions.map(s=>`<li>${s}</li>`).join('') || '<li>✅ Great job! Video is already optimized</li>'}</ul>
-                        <h4 style="margin-top:1.5rem">Tags (${tagCount})</h4>
-                        <div style="margin-top:8px">${tagsHTML}</div>
-                    </div>
-                </div>`;
-            document.getElementById('analyzer-result').innerHTML = html;
-            document.getElementById('analyzer-result').style.display = 'block';
-        }
-
-        // Tool 2 – TAG EXTRACTOR
-        async function runTagExtractor() {
-            const input = document.getElementById('tag-input').value.trim();
-            if (!input) return;
-            const videoId = getVideoId(input);
-            const data = await youtubeFetch('videos', { part: 'snippet', id: videoId });
-            if (!data || !data.items[0]) return;
-            const tags = data.items[0].snippet.tags || [];
-            const html = tags.length ? 
-                `<h4>Tags found (${tags.length})</h4><div style="margin-top:12px">${tags.map(t => `<span class="tag" onclick="navigator.clipboard.writeText('${t}');this.textContent='✅ Copied!'">${t}</span>`).join('')}</div><button onclick="navigator.clipboard.writeText('${tags.join(',')}')" class="btn" style="margin-top:1rem">Copy All Tags</button>` :
-                `<p style="color:#aaa">No tags found on this video.</p>`;
-            document.getElementById('tag-result').innerHTML = html;
-            document.getElementById('tag-result').style.display = 'block';
-        }
-
-        // Tool 3 – TAG GENERATOR (rule-based SEO tags)
-        function runTagGenerator() {
-            const keyword = sanitize(document.getElementById('tag-gen-input').value);
-            if (!keyword) return;
-            const base = keyword.toLowerCase();
-            const tags = [
-                base, base + " tutorial", "how to " + base, base + " 2025", base + " explained",
-                base + " for beginners", base + " tips", base + " tricks", base + " review",
-                base + " vs", base + " 2024", "best " + base, base + " guide", base + " challenge"
-            ];
-            const html = `
-                <h4>Recommended Tags</h4>
-                <div style="margin:16px 0">${tags.map(t => `<span class="tag" onclick="navigator.clipboard.writeText('${t}')">${t}</span>`).join('')}</div>
-                <button onclick="navigator.clipboard.writeText('${tags.join(', ')}')" class="btn">Copy All</button>`;
-            document.getElementById('tag-gen-result').innerHTML = html;
-            document.getElementById('tag-gen-result').style.display = 'block';
-        }
-
-        // Tool 4 – HASHTAG EXTRACTOR
-        async function runHashtagExtractor() {
-            const input = document.getElementById('hashtag-input').value.trim();
-            if (!input) return;
-            const videoId = getVideoId(input);
-            const data = await youtubeFetch('videos', { part: 'snippet', id: videoId });
-            if (!data || !data.items[0]) return;
-            const desc = data.items[0].snippet.description;
-            const hashtags = desc.match(/#\w+/g) || [];
-            const unique = [...new Set(hashtags)];
-            const html = unique.length ? 
-                `<h4>Hashtags found (${unique.length})</h4><div>${unique.map(h => `<span class="tag" onclick="navigator.clipboard.writeText('${h}')">${h}</span>`).join('')}</div><button onclick="navigator.clipboard.writeText('${unique.join(' ')}')" class="btn" style="margin-top:1rem">Copy All</button>` :
-                `<p>No hashtags found.</p>`;
-            document.getElementById('hashtag-result').innerHTML = html;
-            document.getElementById('hashtag-result').style.display = 'block';
-        }
-
-        // Tool 5 – THUMBNAIL DOWNLOADER
-        function runThumbnailDownloader() {
-            const input = document.getElementById('thumb-input').value.trim();
-            if (!input) return;
-            const videoId = getVideoId(input);
-            const sizes = ['maxresdefault', 'hqdefault', 'mqdefault', 'default'];
-            let html = `<h4>Thumbnails for video <strong>${videoId}</strong></h4><div class="thumbnail-grid">`;
-            sizes.forEach(size => {
-                const url = `https://i.ytimg.com/vi/${videoId}/${size}.jpg`;
-                html += `
-                    <div class="thumbnail-item">
-                        <img src="${url}" alt="${size}">
-                        <p style="text-align:center;margin-top:8px">${size}</p>
-                        <a href="${url}" download="thumbnail-${size}.jpg" class="btn" style="display:block;margin:8px auto 0;width:fit-content;padding:8px 20px;font-size:0.9rem">⬇️ Download</a>
-                    </div>`;
-            });
-            html += `</div>`;
-            document.getElementById('thumb-result').innerHTML = html;
-            document.getElementById('thumb-result').style.display = 'grid';
-        }
-
-        // Tool 6 – KEYWORD RESEARCH (rule-based autocomplete simulation)
-        function runKeywordResearch() {
-            const seed = sanitize(document.getElementById('keyword-input').value);
-            if (!seed) return;
-            const suggestions = [
-                seed, seed + " 2025", "how to " + seed, seed + " tutorial", "best " + seed,
-                seed + " for beginners", seed + " tips", "why " + seed, seed + " vs", seed + " challenge"
-            ];
-            const html = `<h4>Related searches</h4><div style="margin-top:12px">${suggestions.map(s => `<div class="tag" onclick="navigator.clipboard.writeText('${s}')">${s}</div>`).join('')}</div>`;
-            document.getElementById('keyword-result').innerHTML = html;
-            document.getElementById('keyword-result').style.display = 'block';
-        }
-
-        // Tool 7 – CHANNEL ANALYZER
-        async function runChannelAnalyzer() {
-            const input = document.getElementById('channel-input').value.trim();
-            if (!input) return;
-            const id = getChannelIdentifier(input);
-            let params = {};
-            if (id.startsWith('UC')) params.id = id;
-            else params.forUsername = id.replace('@', '');
-            const data = await youtubeFetch('channels', { part: 'snippet,statistics', ...params });
-            if (!data || !data.items || !data.items[0]) return;
-            const c = data.items[0];
-            const html = `
-                <div style="display:flex;gap:2rem">
-                    <img src="${c.snippet.thumbnails.high.url}" style="width:180px;height:180px;border-radius:50%" alt="logo">
-                    <div>
-                        <h3>${c.snippet.title}</h3>
-                        <p style="color:#aaa">${c.snippet.customUrl || ''}</p>
-                        <div class="metric-row"><span>Subscribers</span><strong>${Number(c.statistics.subscriberCount).toLocaleString()}</strong></div>
-                        <div class="metric-row"><span>Total Views</span><strong>${Number(c.statistics.viewCount).toLocaleString()}</strong></div>
-                        <div class="metric-row"><span>Videos</span><strong>${Number(c.statistics.videoCount).toLocaleString()}</strong></div>
-                        <p style="margin-top:1rem;color:#aaa">Joined ${new Date(c.snippet.publishedAt).toLocaleDateString('en-US', {year:'numeric',month:'long'})}</p>
-                    </div>
-                </div>`;
-            document.getElementById('channel-result').innerHTML = html;
-            document.getElementById('channel-result').style.display = 'block';
-        }
-
-        // Tool 8 – TRENDING VIDEOS
-        async function runTrending() {
-            const country = document.getElementById('country-select').value;
-            const data = await youtubeFetch('videos', { chart: 'mostPopular', regionCode: country, part: 'snippet', maxResults: 12 });
-            if (!data || !data.items) return;
-            let html = `<h4>🔥 Trending in ${country} (Top 12)</h4><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px">`;
-            data.items.forEach(item => {
-                const id = item.id;
-                html += `
-                    <div style="background:#222;border-radius:12px;overflow:hidden">
-                        <img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" style="width:100%">
-                        <div style="padding:12px">
-                            <p style="font-size:1rem;line-height:1.3">${item.snippet.title}</p>
-                            <small style="color:#aaa">${item.snippet.channelTitle}</small>
+                    <div class="preview-item">
+                        <div>
+                            <div style="font-weight: 600; font-size: 0.9rem;">best cinematic drone settings</div>
+                            <div style="font-size: 0.75rem; color: var(--text-secondary);">Medium Search Volume • Low Comp</div>
                         </div>
-                    </div>`;
-            });
-            html += `</div>`;
-            document.getElementById('trending-result').innerHTML = html;
-            document.getElementById('trending-result').style.display = 'block';
-        }
-
-        // Tool 9 – EARNINGS CALCULATOR
-        function runEarningsCalculator() {
-            const views = parseFloat(document.getElementById('views-input').value) || 0;
-            const cpm = parseFloat(document.getElementById('cpm-input').value) || 0;
-            if (!views || !cpm) return alert("Enter valid numbers");
-            const earningsLow = (views / 1000 * cpm * 0.55).toFixed(2);
-            const earningsHigh = (views / 1000 * cpm * 1.2).toFixed(2);
-            const html = `
-                <h4>Estimated earnings for <strong>${views.toLocaleString()} views</strong></h4>
-                <div style="display:flex;gap:2rem;margin-top:1rem">
-                    <div style="flex:1;background:#222;padding:20px;border-radius:12px">
-                        <p>Minimum</p>
-                        <h2 style="color:#0f0">$${earningsLow}</h2>
-                    </div>
-                    <div style="flex:1;background:#222;padding:20px;border-radius:12px">
-                        <p>Maximum</p>
-                        <h2 style="color:#ff0">$${earningsHigh}</h2>
+                        <span class="preview-badge-score">94</span>
                     </div>
                 </div>
-                <small style="display:block;margin-top:1rem;color:#aaa">* Based on typical YouTube RPM range (55–120% of CPM). Actual earnings vary by niche, location &amp; ad type.</small>`;
-            document.getElementById('earnings-result').innerHTML = html;
-            document.getElementById('earnings-result').style.display = 'block';
+            </div>
+        </section>
+
+        <!-- Features Grid -->
+        <section class="features">
+            <div class="section-header">
+                <h2>Designed for YouTube Creators</h2>
+                <p>Everything you need to optimize video discovery without complicated dashboards or steep learning curves.</p>
+            </div>
+
+            <div class="grid-features">
+                <div class="feature-box">
+                    <div class="feature-icon-wrapper">⚡</div>
+                    <h3>Tag Generator & Tag Finder</h3>
+                    <p>Extract and discover high-performing tags from top videos in your niche to improve algorithmic reach.</p>
+                </div>
+
+                <div class="feature-box">
+                    <div class="feature-icon-wrapper">🔑</div>
+                    <h3>Keyword Research</h3>
+                    <p>Identify high-volume, low-competition search terms creators use to rank at the top of YouTube search.</p>
+                </div>
+
+                <div class="feature-box">
+                    <div class="feature-icon-wrapper">📈</div>
+                    <h3>Trending Now Explorer</h3>
+                    <p>Track breakout topics and rising video trends across different countries and categories in real time.</p>
+                </div>
+
+                <div class="feature-box">
+                    <div class="feature-icon-wrapper">🔍</div>
+                    <h3>Video Details Analyzer</h3>
+                    <p>Inspect metadata, titles, and descriptions of winning videos to uncover proven formatting patterns.</p>
+                </div>
+
+                <div class="feature-box">
+                    <div class="feature-icon-wrapper">🖼️</div>
+                    <h3>Thumbnail Inspector</h3>
+                    <p>Analyze high-converting thumbnails from leading creators to optimize your own click-through rates.</p>
+                </div>
+
+                <div class="feature-box">
+                    <div class="feature-icon-wrapper">📊</div>
+                    <h3>Channel Growth Insights</h3>
+                    <p>Actionable SEO tools to get more impressions, click-throughs, and long-term channel subscribers.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer>
+            <p>&copy; 2026 RankMyTube. All rights reserved.</p>
+            <p class="footer-note">RankMyTube is an independent tool designed to assist creators and is not affiliated with YouTube or Google LLC.</p>
+        </footer>
+    </div>
+
+    <!-- Theme Switch Script -->
+    <script>
+        const themeBtn = document.getElementById('themeBtn');
+        let currentTheme = localStorage.getItem('theme') || 'dark';
+
+        function applyTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            themeBtn.textContent = theme === 'dark' ? '☀️' : '🌙';
+            localStorage.setItem('theme', theme);
         }
 
-        // Tool 10 – TITLE GENERATOR (rule-based high-CTR titles)
-        function runTitleGenerator() {
-            const keyword = sanitize(document.getElementById('title-gen-input').value);
-            if (!keyword) return;
-            const titles = [
-                `The Ultimate ${keyword} Guide You Need in 2025`,
-                `How I Made ${keyword} Work (Beginner Friendly)`,
-                `${keyword} Explained in 5 Minutes`,
-                `Why Everyone Is Talking About ${keyword} Right Now`,
-                `10 Mistakes You Make With ${keyword} (Fix Them!)`,
-                `Best ${keyword} Tools & Strategies 2025`,
-                `I Tried ${keyword} So You Don’t Have To`,
-                `${keyword} vs Everything Else – Who Wins?`
-            ];
-            const html = `<h4>High-CTR Title Ideas</h4><div style="margin-top:12px">${titles.map(t => `<div class="tag" style="padding:12px 20px;border-radius:9999px;display:block;margin:8px 0" onclick="navigator.clipboard.writeText('${t}')">${t}</div>`).join('')}</div>`;
-            document.getElementById('title-gen-result').innerHTML = html;
-            document.getElementById('title-gen-result').style.display = 'block';
-        }
+        applyTheme(currentTheme);
 
-        // API Key modal functions
-        function openApiModal() {
-            document.getElementById('api-modal').style.display = 'flex';
-            document.getElementById('api-input').value = API_KEY;
-        }
-        function closeApiModal() {
-            document.getElementById('api-modal').style.display = 'none';
-        }
-        function saveApiKey() {
-            const key = document.getElementById('api-input').value.trim();
-            if (key) {
-                API_KEY = key;
-                localStorage.setItem('rankmytube_youtube_key', key);
-                closeApiModal();
-                alert("✅ API key saved! You can now use all API-powered tools.");
-            }
-        }
-        function clearApiKey() {
-            if (confirm("Delete saved API key?")) {
-                localStorage.removeItem('rankmytube_youtube_key');
-                API_KEY = '';
-                alert("Key cleared.");
-            }
-        }
-
-        // App entry point
-        function init() {
-            renderSidebar();
-            showDashboard();
-            console.log('%c✅ RankMyTube MVP ready! (pure HTML/CSS/JS)', 'color:#FF0000;font-weight:900');
-        }
+        themeBtn.addEventListener('click', () => {
+            currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            applyTheme(currentTheme);
+        });
     </script>
 </body>
 </html>
-```
