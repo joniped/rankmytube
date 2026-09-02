@@ -404,109 +404,91 @@
                 </a>
             </div>
 
-            <!-- Live UI Showcase Container -->
+            <!-- Preview Card -->
             <div class="preview-wrapper">
                 <div class="preview-card">
                     <div class="preview-header">
-                        <div style="text-align: left;">
-                            <h4 style="font-weight: 700; font-size: 1.05rem;">Keyword Research</h4>
-                            <span style="font-size: 0.8rem; color: var(--text-secondary);">Top related terms for creator growth</span>
-                        </div>
-                        <span style="color: var(--accent-green); font-size: 0.8rem; font-weight: 700;">● Live API</span>
+                        <strong>Keyword Explorer</strong>
+                        <span style="font-size:0.8rem; color:var(--text-secondary);">Live Preview</span>
                     </div>
                     <div class="preview-chip-row">
-                        <div class="preview-chip active">Tech</div>
-                        <div class="preview-chip">Gaming</div>
-                        <div class="preview-chip">Lifestyle</div>
-                        <div class="preview-chip">Music</div>
+                        <div class="preview-chip active">Viral Tags</div>
+                        <div class="preview-chip">SEO Score</div>
+                        <div class="preview-chip">Thumbnails</div>
                     </div>
                     <div class="preview-item">
                         <div>
-                            <div style="font-weight: 600; font-size: 0.9rem;">drone photography for beginners</div>
-                            <div style="font-size: 0.75rem; color: var(--text-secondary);">High Search Volume • Low Comp</div>
+                            <strong>how to get more views</strong>
+                            <div style="font-size:0.75rem; color:var(--text-secondary);">Search Volume: 120k/mo</div>
                         </div>
-                        <span class="preview-badge-score">98</span>
+                        <div class="preview-badge-score">92/100</div>
                     </div>
                     <div class="preview-item">
                         <div>
-                            <div style="font-weight: 600; font-size: 0.9rem;">best cinematic drone settings</div>
-                            <div style="font-size: 0.75rem; color: var(--text-secondary);">Medium Search Volume • Low Comp</div>
+                            <strong>youtube seo guide 2025</strong>
+                            <div style="font-size:0.75rem; color:var(--text-secondary);">Competition: Low</div>
                         </div>
-                        <span class="preview-badge-score">94</span>
+                        <div class="preview-badge-score">88/100</div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- Features Grid -->
+        <!-- Features Section -->
         <section class="features">
             <div class="section-header">
-                <h2>Designed for YouTube Creators</h2>
-                <p>Everything you need to optimize video discovery without complicated dashboards or steep learning curves.</p>
+                <h2>Everything You Need to Rank #1</h2>
+                <p>Designed for creators who want organic growth without spending hours guessing tags and titles.</p>
             </div>
 
             <div class="grid-features">
                 <div class="feature-box">
-                    <div class="feature-icon-wrapper">⚡</div>
-                    <h3>Tag Generator & Tag Finder</h3>
-                    <p>Extract and discover high-performing tags from top videos in your niche to improve algorithmic reach.</p>
-                </div>
-
-                <div class="feature-box">
-                    <div class="feature-icon-wrapper">🔑</div>
+                    <div class="feature-icon-wrapper">🔍</div>
                     <h3>Keyword Research</h3>
-                    <p>Identify high-volume, low-competition search terms creators use to rank at the top of YouTube search.</p>
+                    <p>Find exact terms your target audience is searching for with real-time volume and competition metrics.</p>
                 </div>
-
+                <div class="feature-box">
+                    <div class="feature-icon-wrapper">⚡</div>
+                    <h3>Viral Tag Generator</h3>
+                    <p>Extract high-performing tags from top videos in your niche and copy them instantly with one tap.</p>
+                </div>
                 <div class="feature-box">
                     <div class="feature-icon-wrapper">📈</div>
-                    <h3>Trending Now Explorer</h3>
-                    <p>Track breakout topics and rising video trends across different countries and categories in real time.</p>
-                </div>
-
-                <div class="feature-box">
-                    <div class="feature-icon-wrapper">🔍</div>
-                    <h3>Video Details Analyzer</h3>
-                    <p>Inspect metadata, titles, and descriptions of winning videos to uncover proven formatting patterns.</p>
-                </div>
-
-                <div class="feature-box">
-                    <div class="feature-icon-wrapper">🖼️</div>
-                    <h3>Thumbnail Inspector</h3>
-                    <p>Analyze high-converting thumbnails from leading creators to optimize your own click-through rates.</p>
-                </div>
-
-                <div class="feature-box">
-                    <div class="feature-icon-wrapper">📊</div>
-                    <h3>Channel Growth Insights</h3>
-                    <p>Actionable SEO tools to get more impressions, click-throughs, and long-term channel subscribers.</p>
+                    <h3>SEO Score Checker</h3>
+                    <p>Audit your video titles, descriptions, and tags instantly to get an actionable score before publishing.</p>
                 </div>
             </div>
         </section>
-
-        <!-- Footer -->
-        <footer>
-            <p>&copy; 2026 RankMyTube. All rights reserved.</p>
-            <p class="footer-note">RankMyTube is an independent tool designed to assist creators and is not affiliated with YouTube or Google LLC.</p>
-        </footer>
     </div>
 
-    <!-- Theme Switch Script -->
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 RankMyTube. All rights reserved.</p>
+            <p class="footer-note">RankMyTube is an independent optimization tool for YouTube creators.</p>
+        </div>
+    </footer>
+
     <script>
         const themeBtn = document.getElementById('themeBtn');
-        let currentTheme = localStorage.getItem('theme') || 'dark';
+        const htmlEl = document.documentElement;
 
-        function applyTheme(theme) {
-            document.documentElement.setAttribute('data-theme', theme);
-            themeBtn.textContent = theme === 'dark' ? '☀️' : '🌙';
-            localStorage.setItem('theme', theme);
+        const savedTheme = localStorage.getItem('rankmytube_theme') || 'dark';
+        if (savedTheme === 'light') {
+            htmlEl.setAttribute('data-theme', 'light');
+            themeBtn.textContent = '☀️';
         }
 
-        applyTheme(currentTheme);
-
         themeBtn.addEventListener('click', () => {
-            currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
-            applyTheme(currentTheme);
+            const currentTheme = htmlEl.getAttribute('data-theme');
+            if (currentTheme === 'light') {
+                htmlEl.removeAttribute('data-theme');
+                themeBtn.textContent = '🌙';
+                localStorage.setItem('rankmytube_theme', 'dark');
+            } else {
+                htmlEl.setAttribute('data-theme', 'light');
+                themeBtn.textContent = '☀️';
+                localStorage.setItem('rankmytube_theme', 'light');
+            }
         });
     </script>
 </body>
